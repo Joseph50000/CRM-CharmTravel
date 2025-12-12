@@ -213,3 +213,7 @@
         </div>
     </div>
 @endsection
+
+@section('scripts')
+    <script src="{{ asset('assets/js/invoice.js') }}"></script>
+@endsection

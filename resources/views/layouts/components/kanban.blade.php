@@ -338,3 +338,129 @@
         </div>
     </div>
 @endsection
+
+@section('scripts')
+    <script>
+        $( function() {
+            $( "#sortable-wrapper" ).sortable();
+        });
+
+        $( function() {
+            $( "#sortable1, #sortable2, #sortable3" ).sortable({
+                connectWith: ".connectedSortable"
+            }).disableSelection();
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize Flowbite modal instance
+            const modalElement = document.getElementById('default-modal');
+            const modalInstance = new Modal(modalElement);
+
+            // Handle Add Task button click
+            document.querySelectorAll('.add-kanban, .add-task-button').forEach(button => {
+                button.addEventListener('click', function () {
+                    document.getElementById('editTaskId').value = ''; // Reset form
+                    document.getElementById('taskTitle').value = '';
+                    document.getElementById('taskDescription').value = '';
+                    document.getElementById('taskTag').value = '';
+                    document.getElementById('startDate').value = '';
+                    document.getElementById('taskImage').value = '';
+                    document.getElementById('taskImagePreview').style.display = 'none';
+                    modalInstance.show();  // Open the modal
+                });
+            });
+
+            // Handle Save button click
+            document.getElementById('saveTaskButton').addEventListener('click', function () {
+                const title = document.getElementById('taskTitle').value;
+                const description = document.getElementById('taskDescription').value;
+                const tag = document.getElementById('taskTag').value;
+                const date = document.getElementById('startDate').value;
+                const editTaskId = document.getElementById('editTaskId').value;
+                const imageSrc = document.getElementById('taskImagePreview').src;
+
+                if (title === "" || description === "") {
+                    alert("Title and Description cannot be empty");
+                    return;
+                }
+
+                const kanbanCardHTML = `
+                    <div class="kanban-card bg-neutral-50 dark:bg-dark-3 p-4 rounded-lg mb-6" id="${editTaskId ? editTaskId : 'kanban-' + new Date().getTime()}">
+                        ${imageSrc ? `<div class="rounded-lg mb-3 max-h-[350px] overflow-hidden"><img src="${imageSrc}" alt="" class="w-full h-full object-cover"></div>` : ''}
+                        <h6 class="kanban-title text-lg font-semibold mb-2">${title}</h6>
+                        <p class="kanban-desc text-secondary-light">${description}</p>
+                        <button type="button" class="btn text-primary-600 border rounded border-primary-600 bg-hover-primary-600 text-hover-white flex items-center gap-2 my-3">
+                            <iconify-icon icon="lucide:tag" class="icon"></iconify-icon>
+                            <span class="kanban-tag font-semibold">${tag}</span>
+                        </button>
+                        <div class="mt-3 flex items-center justify-between gap-2.5">
+                            <div class="flex items-center justify-between gap-2.5">
+                                <iconify-icon icon="solar:calendar-outline" class="text-neutral-600 dark:text-neutral-200"></iconify-icon>
+                                <span class="start-date text-secondary-light">${date}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2.5">
+                                <button type="button" class="card-edit-button text-success-600"><iconify-icon icon="lucide:edit" class="icon text-lg line-height-1"></iconify-icon></button>
+                                <button type="button" class="card-delete-button text-danger-600"><iconify-icon icon="fluent:delete-24-regular" class="icon text-lg line-height-1"></iconify-icon></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (editTaskId) {
+                    // Edit existing card
+                    const editCard = document.getElementById(editTaskId);
+                    if (editCard) {
+                        editCard.outerHTML = kanbanCardHTML;
+                    }
+                } else {
+                    // Add new card
+                    const targetKanbanItem = document.querySelector('.kanban-item');
+                    if (targetKanbanItem) {
+                        const firstKanbanCard = targetKanbanItem.querySelector('.card-body .kanban-card');
+                        if (firstKanbanCard) {
+                            firstKanbanCard.insertAdjacentHTML('beforebegin', kanbanCardHTML);
+                        } else {
+                            targetKanbanItem.querySelector('.card-body').insertAdjacentHTML('afterbegin', kanbanCardHTML);
+                        }
+                    }
+                }
+
+                modalInstance.hide(); // Close the modal
+            });
+
+            // Handle Edit/Delete events
+            document.addEventListener('click', function (e) {
+                if (e.target.closest('.card-edit-button')) {
+                    const card = e.target.closest('.kanban-card');
+                    document.getElementById('taskTitle').value = card.querySelector('.kanban-title').textContent;
+                    document.getElementById('taskDescription').value = card.querySelector('.kanban-desc').textContent;
+                    document.getElementById('taskTag').value = card.querySelector('.kanban-tag').textContent;
+                    document.getElementById('startDate').value = card.querySelector('.start-date').textContent;
+                    document.getElementById('editTaskId').value = card.id;
+
+                    const img = card.querySelector('img');
+                    if (img) {
+                        document.getElementById('taskImagePreview').src = img.src;
+                        document.getElementById('taskImagePreview').style.display = 'block';
+                    } else {
+                        document.getElementById('taskImagePreview').style.display = 'none';
+                    }
+
+                    modalInstance.show();  // Open modal for editing
+                }
+
+                if (e.target.closest('.card-delete-button')) {
+                    const card = e.target.closest('.kanban-card');
+                    card.remove();  // Delete the kanban card
+                }
+            });
+        });
+
+
+        $('#saveTaskButton').on('click', function () {
+            $('.fixed.inset-0').addClass('hidden')
+        });
+    </script>
+@endsection

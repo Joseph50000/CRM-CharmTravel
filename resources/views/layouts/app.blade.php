@@ -62,6 +62,6 @@
     <script src="{{ asset('assets/js/app.js') }}"></script>
     <script src="{{ asset('assets/js/homeTwoChart.js') }}"></script>
 
-    @stack('scripts')
+    @yield('scripts')
 </body>
 </html>
